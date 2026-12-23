@@ -1,30 +1,130 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e"><meta name="description" content="إدارة مبيعات ومشتريات كفتيريا المركز الطبي">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css"><title>كفتيريا المركز الطبي</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="إدارة كفتيريا المركز الطبي">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css?v=5">
+<title>كفتيريا المركز الطبي</title>
 </head>
 <body>
-<header><div><h1>كفتيريا المركز الطبي</h1><small id="today"></small></div><span id="net" class="pill">● غير متصل</span></header>
-<nav id="nav">
-<button data-page="dashboard" class="active">الرئيسية</button><button data-page="sales">المبيعات</button><button data-page="products">الأصناف</button><button data-page="purchases">المشتريات</button><button data-page="debts">الذمم</button><button data-page="expenses">المصروفات</button><button data-page="reports">التقارير</button><button data-page="backup">نسخ احتياطي</button>
+<header class="topbar">
+  <div><h1>كفتيريا المركز الطبي</h1><small id="today"></small></div>
+  <span id="net" class="pill">جارٍ التحقق من الاتصال</span>
+</header>
+<nav id="nav" class="nav">
+  <button data-page="dashboard" class="active">الرئيسية</button>
+  <button data-page="sales">المبيعات</button>
+  <button data-page="products">الأصناف</button>
+  <button data-page="purchases">المشتريات</button>
+  <button data-page="debts">الذمم</button>
+  <button data-page="expenses">المصروفات</button>
+  <button data-page="reports">التقارير</button>
+  <button data-page="backup">نسخ احتياطي</button>
 </nav>
 <main>
-<section id="dashboard" class="page active"><h2>لوحة التحكم</h2><div class="cards" id="stats"></div><h3>تنبيهات المخزون</h3><div id="alerts" class="panel"></div><h3>آخر الفواتير</h3><div id="recent"></div></section>
-<section id="sales" class="page"><h2>فاتورة بيع جديدة</h2><div class="panel">
-<div class="grid"><label><span class="field-label">الصنف</span><select id="saleProduct"></select></label><label><span class="field-label">الكمية</span><input id="saleQty" type="number" min="1" value="1"></label><button id="addSale">إضافة للسلة</button></div>
-<div class="grid"><label><span class="field-label">بحث بالباركود / الاسم</span><input id="saleSearch" placeholder="اكتب اسم الصنف أو امسح الباركود"></label><button id="scanBtn">مسح باركود بالكاميرا</button></div>
-<div id="cart"></div><div class="grid"><label><span class="field-label">الخصم (د.أ)</span><input id="discount" type="number" min="0" value="0"></label><label><span class="field-label">طريقة الدفع</span><select id="payment"><option value="cash">نقدي</option><option value="card">بطاقة</option><option value="credit">ذمم / آجل</option></select></label><label><span class="field-label">اسم العميل (للآجل)</span><input id="customer" placeholder="اختياري"></label></div>
-<h3 id="saleTotal">الإجمالي: 0.00 د.أ</h3><button class="primary" id="finishSale">حفظ الفاتورة</button></div><h3>فواتير اليوم</h3><div id="todayInvoices"></div></section>
-<section id="products" class="page"><h2>إدارة الأصناف</h2><div class="panel"><div class="grid"><label><span class="field-label">اسم الصنف</span><input id="pName"></label><label><span class="field-label">الباركود</span><input id="pBarcode"></label><label><span class="field-label">التصنيف</span><input id="pCat" placeholder="مشروبات، مأكولات..."></label><label><span class="field-label">الوحدة</span><input id="pUnit" value="قطعة"></label><label><span class="field-label">تكلفة الشراء</span><input id="pCost" type="number" min="0" step=".01"></label><label><span class="field-label">سعر البيع</span><input id="pPrice" type="number" min="0" step=".01"></label><label><span class="field-label">الكمية الحالية</span><input id="pQty" type="number" min="0" value="0"></label><label><span class="field-label">حد التنبيه</span><input id="pMin" type="number" min="0" value="5"></label><label><span class="field-label">تاريخ الصلاحية</span><input id="pExpiry" type="date"></label></div><button class="primary" id="saveProduct">حفظ الصنف</button></div><label class="search-field"><span class="field-label">البحث في الأصناف</span><input id="productSearch" placeholder="اكتب اسم الصنف أو الباركود"></label><div id="productList"></div></section>
-<section id="purchases" class="page"><h2>تسجيل مشتريات</h2><div class="panel"><div class="grid"><label><span class="field-label">المورد</span><input id="supplier" placeholder="اسم المورد"></label><label><span class="field-label">الصنف</span><select id="purchaseProduct"></select></label><label><span class="field-label">الكمية</span><input id="purchaseQty" type="number" min="1" value="1"></label><label><span class="field-label">تكلفة الوحدة</span><input id="purchaseCost" type="number" min="0" step=".01"></label><label><span class="field-label">المدفوع</span><input id="purchasePaid" type="number" min="0" step=".01" value="0"></label></div><button class="primary" id="savePurchase">حفظ فاتورة الشراء</button></div><div id="purchaseList"></div></section>
-<section id="debts" class="page"><h2>الذمم</h2><div class="panel"><h3>ذمم العملاء</h3><div id="customerDebts"></div><h3>ذمم الموردين</h3><div id="supplierDebts"></div></div><div class="panel"><h3>تسجيل دفعة</h3><div class="grid"><label><span class="field-label">النوع</span><select id="debtType"><option value="customer">عميل</option><option value="supplier">مورد</option></select></label><label><span class="field-label">الاسم</span><input id="debtName"></label><label><span class="field-label">المبلغ</span><input id="debtAmount" type="number" min=".01" step=".01"></label></div><button id="payDebt" class="primary">تسجيل الدفعة</button></div></section>
-<section id="expenses" class="page"><h2>المصروفات</h2><div class="panel"><div class="grid"><label><span class="field-label">البيان</span><input id="expName"></label><label><span class="field-label">التصنيف</span><input id="expCat" placeholder="كهرباء، نقل، أخرى"></label><label><span class="field-label">المبلغ</span><input id="expAmount" type="number" min=".01" step=".01"></label></div><button id="saveExpense" class="primary">حفظ المصروف</button></div><div id="expenseList"></div></section>
-<section id="reports" class="page"><h2>التقارير والأرباح</h2><div class="panel"><div class="grid"><label><span class="field-label">من تاريخ</span><input id="fromDate" type="date"></label><label><span class="field-label">إلى تاريخ</span><input id="toDate" type="date"></label></div><button id="runReport">عرض التقرير</button><div id="reportResult"></div></div></section>
-<section id="backup" class="page"><h2>النسخ الاحتياطي</h2><div class="panel"><p>بياناتك محفوظة على هذا الجهاز. نزّل نسخة احتياطية بانتظام، خصوصاً قبل تغيير الهاتف أو مسح بيانات المتصفح.</p><button id="exportBtn" class="primary">تنزيل نسخة احتياطية</button><label class="file"><span class="field-label">اختيار ملف النسخة الاحتياطية للاستعادة</span><input id="importFile" type="file" accept="application/json"></label><button id="printBtn">طباعة الصفحة / الفاتورة</button><p class="warn">هذه النسخة محلية على جهاز واحد. لا توجد مزامنة تلقائية بين أجهزة متعددة.</p></div></section>
+<section id="dashboard" class="page active">
+  <h2>لوحة التحكم</h2><div id="stats" class="cards"></div>
+  <h3>تنبيهات المخزون</h3><div id="alerts" class="panel"></div>
+  <h3>آخر الفواتير</h3><div id="recent"></div>
+</section>
+
+<section id="sales" class="page">
+  <h2>فاتورة بيع جديدة</h2>
+  <div class="panel">
+    <div class="grid">
+      <label><span>الصنف</span><select id="saleProduct"></select></label>
+      <label><span>الكمية</span><input id="saleQty" type="number" min="1" value="1"></label>
+      <div class="action-field"><span class="field-title">إضافة الصنف</span><button id="addSale">إضافة للسلة</button></div>
+    </div>
+    <div class="grid">
+      <label><span>بحث بالاسم أو الباركود</span><input id="saleSearch" placeholder="اكتب اسم الصنف أو امسح الباركود"></label>
+      <div class="action-field"><span class="field-title">قارئ الكاميرا</span><button id="scanBtn">مسح باركود بالكاميرا</button></div>
+    </div>
+    <div id="cart" class="list"></div>
+    <div class="grid">
+      <label><span>الخصم (د.أ)</span><input id="discount" type="number" min="0" step=".01" value="0"></label>
+      <label><span>طريقة الدفع</span><select id="payment"><option value="cash">نقدي</option><option value="card">بطاقة</option><option value="credit">ذمم / آجل</option></select></label>
+      <label><span>اسم العميل (للآجل)</span><input id="customer" placeholder="اسم العميل"></label>
+    </div>
+    <h3 id="saleTotal">الإجمالي: 0.00 د.أ</h3>
+    <button class="primary" id="finishSale">حفظ الفاتورة</button>
+  </div>
+  <h3>فواتير اليوم</h3><div id="todayInvoices"></div>
+</section>
+
+<section id="products" class="page">
+  <h2>إدارة الأصناف</h2>
+  <div class="panel">
+    <div class="grid">
+      <label><span>اسم الصنف</span><input id="pName" placeholder="مثال: مياه معدنية"></label>
+      <label><span>الباركود</span><input id="pBarcode" placeholder="رقم الباركود (اختياري)"></label>
+      <label><span>التصنيف</span><input id="pCat" placeholder="مشروبات، مأكولات..."></label>
+      <label><span>الوحدة</span><input id="pUnit" value="قطعة"></label>
+      <label><span>تكلفة الشراء (د.أ)</span><input id="pCost" type="number" min="0" step=".01" placeholder="0.00"></label>
+      <label><span>سعر البيع (د.أ)</span><input id="pPrice" type="number" min="0" step=".01" placeholder="0.00"></label>
+      <label><span>الكمية الحالية</span><input id="pQty" type="number" min="0" value="0"></label>
+      <label><span>حد التنبيه</span><input id="pMin" type="number" min="0" value="5"></label>
+      <label><span>تاريخ الصلاحية</span><input id="pExpiry" type="date"></label>
+    </div>
+    <button class="primary" id="saveProduct">حفظ الصنف</button>
+  </div>
+  <label class="search-field"><span>البحث في الأصناف</span><input id="productSearch" placeholder="اكتب اسم الصنف أو الباركود"></label>
+  <div id="productList"></div>
+</section>
+
+<section id="purchases" class="page">
+  <h2>تسجيل مشتريات</h2>
+  <div class="panel"><div class="grid">
+    <label><span>اسم المورد</span><input id="supplier" placeholder="اسم المورد"></label>
+    <label><span>الصنف</span><select id="purchaseProduct"></select></label>
+    <label><span>الكمية المشتراة</span><input id="purchaseQty" type="number" min="1" value="1"></label>
+    <label><span>تكلفة الوحدة (د.أ)</span><input id="purchaseCost" type="number" min="0" step=".01"></label>
+    <label><span>المبلغ المدفوع (د.أ)</span><input id="purchasePaid" type="number" min="0" step=".01" value="0"></label>
+  </div><button class="primary" id="savePurchase">حفظ فاتورة الشراء</button></div>
+  <div id="purchaseList"></div>
+</section>
+
+<section id="debts" class="page">
+  <h2>الذمم والحسابات</h2>
+  <div class="panel"><h3>ذمم العملاء</h3><div id="customerDebts"></div><h3>ذمم الموردين</h3><div id="supplierDebts"></div></div>
+  <div class="panel"><h3>تسجيل دفعة على حساب</h3><div class="grid">
+    <label><span>نوع الحساب</span><select id="debtType"><option value="customer">عميل</option><option value="supplier">مورد</option></select></label>
+    <label><span>اسم العميل أو المورد</span><input id="debtName" placeholder="الاسم كما هو مسجل"></label>
+    <label><span>مبلغ الدفعة (د.أ)</span><input id="debtAmount" type="number" min=".01" step=".01"></label>
+  </div><button class="primary" id="payDebt">تسجيل الدفعة</button></div>
+</section>
+
+<section id="expenses" class="page">
+  <h2>تسجيل المصروفات</h2>
+  <div class="panel"><div class="grid">
+    <label><span>بيان المصروف</span><input id="expName" placeholder="مثال: كهرباء"></label>
+    <label><span>تصنيف المصروف</span><input id="expCat" placeholder="كهرباء، نقل، صيانة..."></label>
+    <label><span>قيمة المصروف (د.أ)</span><input id="expAmount" type="number" min=".01" step=".01"></label>
+  </div><button class="primary" id="saveExpense">حفظ المصروف</button></div>
+  <div id="expenseList"></div>
+</section>
+
+<section id="reports" class="page">
+  <h2>التقارير والأرباح</h2><div class="panel"><div class="grid">
+    <label><span>من تاريخ</span><input id="fromDate" type="date"></label>
+    <label><span>إلى تاريخ</span><input id="toDate" type="date"></label>
+  </div><button id="runReport">عرض التقرير</button><div id="reportResult"></div></div>
+</section>
+
+<section id="backup" class="page">
+  <h2>النسخ الاحتياطي واستعادة البيانات</h2>
+  <div class="panel"><p>نزّل نسخة احتياطية بانتظام واحتفظ بها خارج الجهاز.</p>
+    <button class="primary" id="exportBtn">تنزيل نسخة احتياطية</button>
+    <label class="file"><span>اختيار ملف نسخة احتياطية للاستعادة</span><input id="importFile" type="file" accept="application/json"></label>
+    <button id="printBtn">طباعة الصفحة / الفاتورة</button>
+    <p class="warn">البيانات محفوظة محلياً على هذا الجهاز. هذه النسخة لا تزامن البيانات تلقائياً بين أجهزة متعددة.</p>
+  </div>
+</section>
 </main>
 <div id="toast" role="status"></div>
-<script src="app.js"></script>
+<script src="./app.js?v=5"></script>
 </body></html>
