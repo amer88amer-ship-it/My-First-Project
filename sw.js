@@ -1,5 +1,5 @@
 
-const CACHE = 'cafeteria-shell-v2';
+const CACHE = 'cafeteria-v4';
 
 const ASSETS = [
   './',
@@ -22,7 +22,7 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key !== CACHE)
+        keys.filter(key => key.startsWith('cafeteria-') && key !== CACHE)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -30,7 +30,14 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+
+  // تجاهل روابط إضافات المتصفح والمواقع الأخرى
+  if (
+    event.request.method !== 'GET' ||
+    url.protocol !== 'http:' && url.protocol !== 'https:' ||
+    url.origin !== self.location.origin
+  ) return;
 
   event.respondWith(
     caches.match(event.request).then(cached => {
