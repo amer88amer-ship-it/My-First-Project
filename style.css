@@ -56,3 +56,26 @@ video{width:100%;max-width:400px;border-radius:14px}
 @media(max-width:650px){.topbar{padding:14px}.nav{top:70px;padding:8px}.nav button{padding:9px 12px}.grid{grid-template-columns:1fr 1fr;gap:12px}main{padding:12px}.panel{padding:15px}.page h2{font-size:21px}}
 @media(max-width:390px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}}
 @media print{.topbar,.nav,button,.file{display:none!important}.page{display:block!important}.panel,.item,.stat{box-shadow:none;border:1px solid #ddd}}
+/* Multi-item purchase invoice */
+.purchase-panel h3{margin-top:4px;margin-bottom:14px}
+.purchase-items-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:22px 0 12px}
+.purchase-items-head h3{margin:0}
+.purchase-items-head button,#addPurchasePayment{background:#e5f2ee;color:#176b62;border-color:#cfe3da}
+.purchase-lines{display:grid;gap:12px;margin:12px 0}
+.purchase-line{background:#fbfcf8;border:1px solid #e3eae2;border-radius:14px;padding:14px}
+.line-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:#28544b}
+.line-title b{font-size:14px}
+.remove-line{background:#fff1ef;color:#a33b31;border-color:#f2d2cd;padding:7px 12px;font-size:12px}
+.purchase-line .grid{margin:8px 0 0}
+.purchase-line input[readonly]{background:#f0f5f1;color:#176b62;font-weight:800}
+.purchase-summary{display:flex;align-items:center;justify-content:space-between;background:#eaf4ee;border:1px solid #d7e8dc;border-radius:12px;padding:14px 16px;margin-top:14px;color:#31584f}
+.purchase-summary strong{font-size:20px;color:#176b62}
+.payment-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.payment-summary>div{background:#f6f8f2;border:1px solid #e6eadd;border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:5px}
+.payment-summary span{font-size:12px;color:#71817a;font-weight:700}
+.payment-summary b{font-size:17px;color:#28544b}
+.payment-summary .remaining{background:#fbf3e5;border-color:#efdfbf}
+.payment-summary .remaining b{color:#956c2d}
+.payment-notes{margin:12px 0 18px}
+@media(max-width:650px){.payment-summary{grid-template-columns:1fr}.purchase-line .grid{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.purchase-line .grid{grid-template-columns:1fr}}

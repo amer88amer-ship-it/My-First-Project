@@ -7,7 +7,7 @@
 <meta name="description" content="إدارة كفتيريا المركز الطبي">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="./style.css?v=7">
+<link rel="stylesheet" href="./style.css?v=8">
 <title>كفتيريا المركز الطبي</title>
 </head>
 <body>
@@ -77,15 +77,32 @@
 </section>
 
 <section id="purchases" class="page">
-  <h2>تسجيل مشتريات</h2>
-  <div class="panel"><div class="grid">
-    <label><span>اسم المورد</span><input id="supplier" placeholder="اسم المورد"></label>
-    <label><span>الصنف</span><select id="purchaseProduct"></select></label>
-    <label><span>الكمية المشتراة</span><input id="purchaseQty" type="number" min="1" value="1"></label>
-    <label><span>تكلفة الوحدة (د.أ)</span><input id="purchaseCost" type="number" min="0" step=".01"></label>
-    <label><span>المبلغ المدفوع (د.أ)</span><input id="purchasePaid" type="number" min="0" step=".01" value="0"></label>
-  </div><button class="primary" id="savePurchase">حفظ فاتورة الشراء</button></div>
-  <div id="purchaseList"></div>
+  <h2>تسجيل فاتورة مشتريات</h2>
+  <div class="panel purchase-panel">
+    <h3>أولاً: بيانات المورد والفاتورة</h3>
+    <div class="grid">
+      <label><span>اسم المورد</span><input id="supplier" placeholder="اكتب اسم المورد"></label>
+      <label><span>رقم فاتورة المورد</span><input id="purchaseInvoiceNo" placeholder="رقم الفاتورة (اختياري)"></label>
+      <label><span>تاريخ الفاتورة</span><input id="purchaseDate" type="date"></label>
+    </div>
+    <div class="purchase-items-head"><h3>ثانياً: الأصناف المشتراة</h3><button type="button" id="addPurchaseItem">＋ إضافة صنف</button></div>
+    <div id="purchaseItems" class="purchase-lines"></div>
+    <div class="purchase-summary"><span>إجمالي الأصناف</span><strong id="purchaseGrandTotal">0.00 د.أ</strong></div>
+  </div>
+  <div class="panel purchase-panel">
+    <h3>ثالثاً: بيانات الدفع والتسديد</h3>
+    <p class="muted">يمكن تقسيم الدفعة على أكثر من طريقة، مثل نقداً وتحويل بنكي.</p>
+    <div id="purchasePayments" class="purchase-lines"></div>
+    <button type="button" id="addPurchasePayment">＋ إضافة طريقة دفع</button>
+    <div class="payment-summary">
+      <div><span>إجمالي الفاتورة</span><b id="paymentInvoiceTotal">0.00 د.أ</b></div>
+      <div><span>إجمالي المدفوع</span><b id="paymentPaidTotal">0.00 د.أ</b></div>
+      <div class="remaining"><span>المتبقي بذمة المورد</span><b id="paymentRemaining">0.00 د.أ</b></div>
+    </div>
+    <label class="payment-notes"><span>ملاحظات الفاتورة / الدفع</span><textarea id="purchaseNotes" rows="2" placeholder="ملاحظات اختيارية"></textarea></label>
+    <button class="primary" id="savePurchase">حفظ فاتورة المشتريات</button>
+  </div>
+  <h3>فواتير المشتريات السابقة</h3><div id="purchaseList"></div>
 </section>
 
 <section id="debts" class="page">
@@ -126,5 +143,5 @@
 </section>
 </main>
 <div id="toast" role="status"></div>
-<script src="./app.js?v=7"></script>
+<script src="./app.js?v=8"></script>
 </body></html>
