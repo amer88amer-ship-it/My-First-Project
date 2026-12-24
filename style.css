@@ -79,3 +79,5 @@ video{width:100%;max-width:400px;border-radius:14px}
 .payment-notes{margin:12px 0 18px}
 @media(max-width:650px){.payment-summary{grid-template-columns:1fr}.purchase-line .grid{grid-template-columns:1fr 1fr}}
 @media(max-width:390px){.purchase-line .grid{grid-template-columns:1fr}}
+
+.purchase-line{background:#fbfdfb;border:1px solid #e1eae4;border-radius:13px;padding:13px;margin:10px 0}.line-title,.purchase-items-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.remove-line{background:#fff0ed;color:#a33b30;border-color:#f0d3cd}.purchase-summary,.payment-summary{background:#edf5f1;border-radius:13px;padding:14px;margin:14px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.payment-summary>div{display:flex;flex-direction:column;gap:4px}.payment-summary .remaining{color:#a36f24}

@@ -7,7 +7,7 @@
 <meta name="description" content="إدارة كفتيريا المركز الطبي">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="./style.css?v=8">
+<link rel="stylesheet" href="./style.css?v=10">
 <title>كفتيريا المركز الطبي</title>
 </head>
 <body>
@@ -18,7 +18,10 @@
 <nav id="nav" class="nav">
   <button data-page="dashboard" class="active">الرئيسية</button>
   <button data-page="sales">المبيعات</button>
-  <button data-page="products">الأصناف</button>
+  <button data-page="products">المنتجات</button>
+  <button data-page="warehouse">المستودع</button>
+  <button data-page="recipes">الوصفات</button>
+  <button data-page="production">التصنيع</button>
   <button data-page="purchases">المشتريات</button>
   <button data-page="debts">الذمم</button>
   <button data-page="expenses">المصروفات</button>
@@ -76,6 +79,30 @@
   <div id="productList"></div>
 </section>
 
+<section id="warehouse" class="page">
+ <h2>المستودع الرئيسي – المواد الخام</h2>
+ <div class="panel"><h3>إضافة مادة خام</h3><div class="grid">
+  <label><span>اسم المادة</span><input id="rmName" placeholder="مثال: قهوة مطحونة"></label>
+  <label><span>وحدة القياس</span><select id="rmUnit"><option>غرام</option><option>كيلوغرام</option><option>مل</option><option>لتر</option><option>حبة</option><option>علبة</option></select></label>
+  <label><span>تكلفة الوحدة (د.أ)</span><input id="rmCost" type="number" min="0" step="0.0001" placeholder="0.0000"></label>
+  <label><span>حد التنبيه</span><input id="rmMin" type="number" min="0" step="0.001" value="100"></label>
+ </div><button class="primary" id="saveRaw">حفظ المادة الخام</button></div>
+ <h3>رصيد المواد الخام</h3><div id="rawList"></div>
+</section>
+<section id="recipes" class="page">
+ <h2>إنشاء المنتجات ووصفاتها</h2><div class="panel">
+  <div class="grid"><label><span>اسم المنتج</span><input id="recipeName" placeholder="مثال: كاسة قهوة"></label><label><span>سعر البيع (د.أ)</span><input id="recipePrice" type="number" min="0" step="0.01" placeholder="0.00"></label><label><span>وحدة البيع</span><input id="recipeUnit" value="كاسة"></label></div>
+  <div class="purchase-items-head"><h3>مكونات المنتج الواحد</h3><button id="addRecipePart" type="button">＋ إضافة مكوّن</button></div>
+  <div id="recipeParts" class="purchase-lines"></div>
+  <button class="primary" id="saveRecipe">حفظ المنتج والوصفة</button>
+ </div><h3>المنتجات والوصفات المحفوظة</h3><div id="recipeList"></div>
+</section>
+<section id="production" class="page">
+ <h2>تصنيع وتجهيز المنتجات</h2><div class="panel"><p class="muted">التصنيع يخصم المواد الخام حسب الوصفة ويضيف الكمية المنتجة إلى مخزون المنتجات الجاهزة للبيع.</p>
+  <div class="grid"><label><span>المنتج المراد تصنيعه</span><select id="makeProduct"></select></label><label><span>عدد الكاسات / الوحدات</span><input id="makeQty" type="number" min="1" step="1" value="1"></label></div>
+  <div id="makePreview" class="panel"></div><button class="primary" id="makeNow">تأكيد التصنيع وخصم المواد</button>
+ </div><h3>سجل عمليات التصنيع</h3><div id="productionList"></div>
+</section>
 <section id="purchases" class="page">
   <h2>تسجيل فاتورة مشتريات</h2>
   <div class="panel purchase-panel">
@@ -143,5 +170,5 @@
 </section>
 </main>
 <div id="toast" role="status"></div>
-<script src="./app.js?v=8"></script>
+<script src="./app.js?v=10"></script>
 </body></html>
