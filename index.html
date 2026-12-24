@@ -7,7 +7,7 @@
 <meta name="description" content="إدارة كفتيريا المركز الطبي">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="./style.css?v=10">
+<link rel="stylesheet" href="./style.css?v=11">
 <title>كفتيريا المركز الطبي</title>
 </head>
 <body>
@@ -165,10 +165,11 @@
     <button class="primary" id="exportBtn">تنزيل نسخة احتياطية</button>
     <label class="file"><span>اختيار ملف نسخة احتياطية للاستعادة</span><input id="importFile" type="file" accept="application/json"></label>
     <button id="printBtn">طباعة الصفحة / الفاتورة</button>
-    <p class="warn">البيانات محفوظة محلياً على هذا الجهاز. هذه النسخة لا تزامن البيانات تلقائياً بين أجهزة متعددة.</p>
+    <p class="warn">تتم مزامنة البيانات مع قاعدة البيانات السحابية بعد تسجيل دخول المدير. احتفظ بنسخة احتياطية دورية.</p>
   </div>
 </section>
 </main>
 <div id="toast" role="status"></div>
-<script src="./app.js?v=10"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./app.js?v=11"></script>
 </body></html>

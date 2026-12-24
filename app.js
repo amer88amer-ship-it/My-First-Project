@@ -1,5 +1,5 @@
 const DB='cafeteria-medical-v1',STORE='data';let state={products:[],sales:[],purchases:[],expenses:[],payments:[],rawMaterials:[],productions:[]},cart=[];
-const $=id=>document.getElementById(id),money=n=>(Number(n)||0).toFixed(2)+' د.أ',today=()=>new Date().toISOString().slice(0,10),uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+const $=id=>document.getElementById(id),money=n=>(Number(n)||0).toFixed(2)+' د.أ',today=()=>new Date().toISOString().slice(0,10),uid=()=>crypto.randomUUID();
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
 function openDB(){return new Promise((res,rej)=>{let q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(STORE);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function save(){let db=await openDB();return new Promise((res,rej)=>{let tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(state,'main');tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
@@ -58,5 +58,134 @@ $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let 
 function download(data,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 $('printBtn').onclick=()=>window.print();
 $('scanBtn').onclick=async()=>{if(!('BarcodeDetector'in window))return toast('المتصفح لا يدعم مسح الباركود؛ استخدم قارئاً خارجياً يكتب في خانة البحث');try{let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}),v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.srcObject=stream;let panel=document.createElement('div');panel.className='panel';panel.append(v);let stop=document.createElement('button');stop.textContent='إغلاق الكاميرا';panel.append(stop);$('sales').prepend(panel);stop.onclick=()=>{stream.getTracks().forEach(t=>t.stop());panel.remove()};let detector=new BarcodeDetector();let tick=async()=>{if(!panel.isConnected)return;try{let codes=await detector.detect(v);if(codes.length){$('saleSearch').value=codes[0].rawValue;$('saleSearch').dispatchEvent(new Event('input'));stream.getTracks().forEach(t=>t.stop());panel.remove();toast('تم التقاط الباركود')}}catch{}if(panel.isConnected)requestAnimationFrame(tick)};v.onloadeddata=tick}catch{toast('تعذر تشغيل الكاميرا؛ تحقق من صلاحية الكاميرا')}}
-window.addEventListener('online',()=>render());window.addEventListener('offline',()=>render());nav();load().then(()=>{$('fromDate').value=today();$('toDate').value=today()}).catch(e=>toast('تعذر فتح قاعدة البيانات: '+e.message));
+window.addEventListener('online',()=>render());window.addEventListener('offline',()=>render());nav();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+// ---- Supabase cloud sync layer ----
+const SUPABASE_URL = 'https://qvcegxyjwokxiihgvgjh.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_7F1m6uPbJUd4lzF3A0oIlg_6mWPNSg_';
+const cloud = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const ID_MAP_KEY = 'cafeteria_supabase_id_map_v1';
+function cloudId(id) {
+  if (!id) return crypto.randomUUID();
+  const s = String(id);
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s)) return s;
+  let map={}; try { map=JSON.parse(localStorage.getItem(ID_MAP_KEY)||'{}'); } catch {}
+  if (!map[s]) { map[s]=crypto.randomUUID(); localStorage.setItem(ID_MAP_KEY,JSON.stringify(map)); }
+  return map[s];
+}
+function cloudToastError(prefix,error){ console.error(prefix,error); toast(prefix+': '+(error?.message||'خطأ غير معروف')); }
+async function saveLocal(){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(state,'main');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});
+}
+async function upsertRows(table,rows){ if(!rows.length)return; const {error}=await cloud.from(table).upsert(rows,{onConflict:'id'}); if(error)throw new Error(table+': '+error.message); }
+async function findOrCreateSupplier(name){
+  if(!name)return null;
+  const id=cloudId('supplier:'+name.trim().toLowerCase());
+  const {error}=await cloud.from('suppliers').upsert({id,name:name.trim()},{onConflict:'id'});
+  if(error)throw new Error('suppliers: '+error.message);
+  return id;
+}
+async function save(){
+  // Always retain a local safety copy before syncing.
+  await saveLocal();
+  if(!navigator.onLine){localStorage.setItem('cafeteria_cloud_sync_pending','1');return;}
+  const products=(state.products||[]).map(p=>({id:cloudId(p.id),name:p.name,product_type:p.isRecipe?'prepared':'retail',category:p.cat||null,barcode:p.barcode||null,expiry_date:p.expiry||null,sale_price:+p.price||0,purchase_cost:+p.cost||0,stock_quantity:+p.qty||0,min_quantity:+p.min||0,unit:p.unit||'قطعة',is_active:true}));
+  const materials=(state.rawMaterials||[]).map(m=>({id:cloudId(m.id),name:m.name,unit:m.unit||'وحدة',quantity:+m.qty||0,min_quantity:+m.min||0,average_cost:+m.cost||0}));
+  await upsertRows('products',products);
+  await upsertRows('raw_materials',materials);
+
+  const suppliersByName={};
+  const purchases=[]; const purchaseItems=[];
+  for(const p of (state.purchases||[])){
+    const supplierId=await findOrCreateSupplier(p.supplier);
+    purchases.push({id:cloudId(p.id),invoice_number:p.invoiceNo||null,supplier_id:supplierId,invoice_date:p.date||today(),total:+p.total||0,paid:+p.paid||0,payment_method:(p.paymentDetails||[]).map(x=>x.method).filter(Boolean).join(', ')||null,notes:[p.notes||'',(p.paymentDetails||[]).length?'تفاصيل الدفعات: '+JSON.stringify(p.paymentDetails):''].filter(Boolean).join('\n')||null});
+    (p.items||[]).forEach((it,i)=>purchaseItems.push({id:cloudId(it._cloudId||(it._cloudId= p.id+':purchase:'+i)),invoice_id:cloudId(p.id),item_type:'raw_material',material_id:cloudId(it.productId),product_id:null,quantity:+it.qty||0,unit_cost:+it.cost||0,line_total:+it.total||(+it.qty||0)*(+it.cost||0)}));
+  }
+  await upsertRows('purchase_invoices',purchases);
+  await upsertRows('purchase_items',purchaseItems);
+
+  const sales=(state.sales||[]).map(s=>({id:cloudId(s.id),invoice_number:String(s.id).slice(-12),invoice_date:(s.date||today())+'T12:00:00Z',customer_name:s.customer||null,subtotal:+s.subtotal||+s.total||0,discount:+s.discount||0,total:+s.total||0,paid:s.payment==='credit'?0:(+s.total||0),payment_method:s.payment||'cash'}));
+  const salesItems=[];
+  (state.sales||[]).forEach(s=>(s.items||[]).forEach((it,i)=>salesItems.push({id:cloudId(it._cloudId||(it._cloudId=s.id+':sale:'+i)),invoice_id:cloudId(s.id),product_id:cloudId(it.id),quantity:+it.qty||0,unit_price:+it.price||0,unit_cost:+it.cost||0,line_total:(+it.qty||0)*(+it.price||0)})));
+  await upsertRows('sales_invoices',sales);
+  await upsertRows('sales_items',salesItems);
+
+  await upsertRows('expenses',(state.expenses||[]).map(x=>({id:cloudId(x.id),description:x.name,category:x.cat||null,amount:+x.amount||0,expense_date:x.date||today()})));
+  await upsertRows('debt_payments',(state.payments||[]).map(x=>({id:cloudId(x.id),party_type:x.type==='customer'?'customer':'supplier',party_name:x.name,amount:+x.amount||0,payment_date:(x.date||today())+'T12:00:00Z',notes:null})));
+  await upsertRows('production_batches',(state.productions||[]).map(x=>({id:cloudId(x.id),product_id:cloudId(x.productId),quantity:+x.qty||0,production_date:(x.date||today())+'T12:00:00Z',notes:'تكلفة الدفعة: '+(+x.cost||0)})));
+
+  const recipes=(state.products||[]).filter(p=>p.isRecipe&&Array.isArray(p.recipe)&&p.recipe.length).map(p=>({id:cloudId('recipe:'+p.id),product_id:cloudId(p.id),instructions:null}));
+  await upsertRows('recipes',recipes);
+  const recipeItems=[];
+  (state.products||[]).filter(p=>p.isRecipe&&Array.isArray(p.recipe)).forEach(p=>p.recipe.forEach((r,i)=>recipeItems.push({id:cloudId('recipe-item:'+p.id+':'+i+':'+r.rawId),recipe_id:cloudId('recipe:'+p.id),material_id:cloudId(r.rawId),quantity:+r.qty||0})));
+  await upsertRows('recipe_items',recipeItems);
+  localStorage.removeItem('cafeteria_cloud_sync_pending');
+}
+async function loadLocal(){
+  const db=await openDB();
+  state=await new Promise((resolve,reject)=>{const q=db.transaction(STORE).objectStore(STORE).get('main');q.onsuccess=()=>resolve(q.result||state);q.onerror=()=>reject(q.error);});
+  state.rawMaterials||=[];state.productions||=[];state.products||=[];state.sales||=[];state.purchases||=[];state.expenses||=[];state.payments||=[];
+}
+async function load(){
+  // Keep a recoverable snapshot of the previous local-only data before cloud hydration.
+  try{const db=await openDB();const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(JSON.parse(JSON.stringify(state)),'pre-cloud-backup');}catch(e){console.warn('Could not snapshot local data',e)}
+  const [pr,rm,si,sii,pi,pit,ex,dp,pb,sp,rc,ri]=await Promise.all([
+    cloud.from('products').select('*'),cloud.from('raw_materials').select('*'),cloud.from('sales_invoices').select('*'),cloud.from('sales_items').select('*'),cloud.from('purchase_invoices').select('*'),cloud.from('purchase_items').select('*'),cloud.from('expenses').select('*'),cloud.from('debt_payments').select('*'),cloud.from('production_batches').select('*'),cloud.from('suppliers').select('*'),cloud.from('recipes').select('*'),cloud.from('recipe_items').select('*')
+  ]);
+  for(const r of [pr,rm,si,sii,pi,pit,ex,dp,pb,sp,rc,ri])if(r.error)throw r.error;
+  const products=pr.data||[],materials=rm.data||[],salesInv=si.data||[],saleLines=sii.data||[],purchaseInv=pi.data||[],purchaseLines=pit.data||[],suppliers=sp.data||[],recipes=rc.data||[],recipeParts=ri.data||[];
+  const supplierName=id=>suppliers.find(s=>s.id===id)?.name||'مورد';
+  const recipeFor=productId=>{const rec=recipes.find(r=>r.product_id===productId);return rec?recipeParts.filter(x=>x.recipe_id===rec.id).map(x=>({rawId:x.material_id,name:materials.find(m=>m.id===x.material_id)?.name||'',unit:materials.find(m=>m.id===x.material_id)?.unit||'',qty:+x.quantity||0})):[]};
+  state.products=products.map(p=>({id:p.id,name:p.name,barcode:p.barcode||'',cat:p.category||'',unit:p.unit||'قطعة',cost:+p.purchase_cost||0,price:+p.sale_price||0,qty:+p.stock_quantity||0,min:+p.min_quantity||0,expiry:p.expiry_date||'',isRecipe:p.product_type==='prepared',recipe:recipeFor(p.id)}));
+  state.rawMaterials=materials.map(m=>({id:m.id,name:m.name,unit:m.unit,cost:+m.average_cost||0,qty:+m.quantity||0,min:+m.min_quantity||0}));
+  state.sales=salesInv.map(s=>({id:s.id,date:(s.invoice_date||s.created_at||'').slice(0,10),customer:s.customer_name||'',subtotal:+s.subtotal||0,discount:+s.discount||0,total:+s.total||0,payment:s.payment_method||'cash',cost:saleLines.filter(i=>i.invoice_id===s.id).reduce((a,i)=>a+(+i.quantity||0)*(+i.unit_cost||0),0),items:saleLines.filter(i=>i.invoice_id===s.id).map(i=>({id:i.product_id,name:products.find(p=>p.id===i.product_id)?.name||'صنف',qty:+i.quantity||0,price:+i.unit_price||0,cost:+i.unit_cost||0}))}));
+  state.purchases=purchaseInv.map(p=>({id:p.id,invoiceNo:p.invoice_number||'',date:p.invoice_date,supplier:supplierName(p.supplier_id),total:+p.total||0,paid:+p.paid||0,notes:p.notes||'',paymentDetails:[],items:purchaseLines.filter(i=>i.invoice_id===p.id).map(i=>({productId:i.material_id||i.product_id,productName:materials.find(m=>m.id===i.material_id)?.name||products.find(x=>x.id===i.product_id)?.name||'صنف',qty:+i.quantity||0,cost:+i.unit_cost||0,total:+i.line_total||0}))}));
+  state.expenses=(ex.data||[]).map(x=>({id:x.id,date:x.expense_date,name:x.description,cat:x.category||'',amount:+x.amount||0}));
+  state.payments=(dp.data||[]).map(x=>({id:x.id,date:(x.payment_date||'').slice(0,10),type:x.party_type==='customer'?'customer':'supplier',name:x.party_name,amount:+x.amount||0}));
+  state.productions=(pb.data||[]).map(x=>({id:x.id,date:(x.production_date||'').slice(0,10),productId:x.product_id,productName:products.find(p=>p.id===x.product_id)?.name||'منتج',qty:+x.quantity||0,cost:0}));
+  await saveLocal();render();
+}
+function showAuthScreen(){
+  let old=document.getElementById('cloudAuth');if(old)return;
+  const box=document.createElement('div');box.id='cloudAuth';box.dir='rtl';
+  box.style='position:fixed;inset:0;z-index:9999;background:#f4f7f8;display:grid;place-items:center;padding:20px;font-family:inherit';
+  box.innerHTML=`<form id="cloudLogin" style="background:white;width:min(420px,100%);padding:28px;border-radius:18px;box-shadow:0 12px 40px #0002;display:grid;gap:14px"><h2 style="margin:0">تسجيل دخول المدير</h2><p style="margin:0;color:#64748b">سجّل الدخول لمزامنة بيانات الكفتيريا بأمان.</p><label>البريد الإلكتروني<input id="cloudEmail" type="email" required autocomplete="username" style="display:block;width:100%;padding:12px;margin-top:6px;box-sizing:border-box"></label><label>كلمة المرور<input id="cloudPassword" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:12px;margin-top:6px;box-sizing:border-box"></label><button type="submit" class="primary" id="cloudLoginBtn">تسجيل الدخول والمزامنة</button><div id="cloudLoginMsg" role="status" style="color:#b91c1c"></div></form>`;
+  document.body.append(box);
+  box.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const btn=box.querySelector('#cloudLoginBtn'),msg=box.querySelector('#cloudLoginMsg');btn.disabled=true;msg.textContent='جارٍ تسجيل الدخول...';const {error}=await cloud.auth.signInWithPassword({email:box.querySelector('#cloudEmail').value.trim(),password:box.querySelector('#cloudPassword').value});if(error){msg.textContent='تعذر تسجيل الدخول: '+error.message;btn.disabled=false;return}box.remove();await afterLogin();});
+}
+async function afterLogin(){
+  try{
+    const {data:{user}}=await cloud.auth.getUser();
+    const {data:admin,error:adminErr}=await cloud.from('admin_users').select('user_id,full_name').eq('user_id',user.id).maybeSingle();
+    if(adminErr)throw adminErr;
+    if(!admin){await cloud.auth.signOut();throw new Error('هذا الحساب غير مضاف كمدير في جدول admin_users. أضف UID حسابك إلى الجدول أولاً.');}
+    const checks=await Promise.all(['products','raw_materials','sales_invoices','sales_items','purchase_invoices','purchase_items','expenses','debt_payments','production_batches','recipes','recipe_items','suppliers'].map(t=>cloud.from(t).select('id').limit(1)));
+    for(const r of checks)if(r.error)throw r.error;
+    const hasCloudData=checks.some(r=>(r.data||[]).length>0);
+    if(!hasCloudData){
+      const hasLocal=(state.products.length+state.rawMaterials.length+state.sales.length+state.purchases.length+state.expenses.length+state.payments.length+state.productions.length)>0;
+      if(hasLocal){await save();toast('تم رفع البيانات المحلية الأولية إلى السحابة');}
+    }
+    await load();
+    document.getElementById('cloudAuth')?.remove();
+    let logout=document.getElementById('cloudLogout');if(!logout){logout=document.createElement('button');logout.id='cloudLogout';logout.textContent='خروج المدير';logout.style='margin:8px';document.querySelector('.topbar')?.append(logout);logout.onclick=async()=>{await cloud.auth.signOut();location.reload()};}
+    $('net').textContent='● متصل بالسحابة';
+    $('net').style.background='#dcfce7';$('net').style.color='#166534';
+    if(!window._cafeteriaRealtime){
+      window._cafeteriaRealtime=cloud.channel('cafeteria-live-sync').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(window._cafeteriaReloadTimer);window._cafeteriaReloadTimer=setTimeout(()=>load().catch(e=>console.warn('Realtime refresh failed',e)),700);}).subscribe();
+    }
+    toast('تم الاتصال بقاعدة البيانات السحابية');
+  }catch(e){cloudToastError('تعذر تحميل بيانات السحابة',e);showAuthScreen();}
+}
+async function initCloudApp(){
+  try{await loadLocal();$('fromDate').value=today();$('toDate').value=today();}
+  catch(e){console.warn('Local cache unavailable',e)}
+  const {data:{session},error}=await cloud.auth.getSession();
+  if(error){cloudToastError('تعذر فحص جلسة الدخول',error);showAuthScreen();return;}
+  if(session)await afterLogin();else showAuthScreen();
+}
+window.addEventListener('online',async()=>{try{const {data:{session}}=await cloud.auth.getSession();if(session&&localStorage.getItem('cafeteria_cloud_sync_pending')){await save();toast('تمت مزامنة التغييرات المحفوظة دون إنترنت');}}catch(e){cloudToastError('تعذرت المزامنة بعد عودة الاتصال',e)}});
+initCloudApp();
+

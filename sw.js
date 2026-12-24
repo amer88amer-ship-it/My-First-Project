@@ -1,9 +1,9 @@
-const CACHE_NAME = 'cafeteria-shell-v10';
+const CACHE_NAME = 'cafeteria-shell-v11';
 const APP_FILES = [
   './',
   './index.html',
-  './style.css?v=10',
-  './app.js?v=10',
+  './style.css?v=11',
+  './app.js?v=11',
   './manifest.webmanifest',
   './icon.svg'
 ];
