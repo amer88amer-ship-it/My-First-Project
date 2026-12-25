@@ -7,7 +7,7 @@
 <meta name="description" content="إدارة كفتيريا المركز الطبي">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="./style.css?v=11">
+<link rel="stylesheet" href="./style.css?v=12">
 <title>كفتيريا المركز الطبي</title>
 </head>
 <body>
@@ -37,24 +37,23 @@
 
 <section id="sales" class="page">
   <h2>فاتورة بيع جديدة</h2>
-  <div class="panel">
-    <div class="grid">
-      <label><span>الصنف</span><select id="saleProduct"></select></label>
-      <label><span>الكمية</span><input id="saleQty" type="number" min="1" value="1"></label>
-      <div class="action-field"><span class="field-title">إضافة الصنف</span><button id="addSale">إضافة للسلة</button></div>
-    </div>
-    <div class="grid">
-      <label><span>بحث بالاسم أو الباركود</span><input id="saleSearch" placeholder="اكتب اسم الصنف أو امسح الباركود"></label>
-      <div class="action-field"><span class="field-title">قارئ الكاميرا</span><button id="scanBtn">مسح باركود بالكاميرا</button></div>
-    </div>
-    <div id="cart" class="list"></div>
+  <div class="panel sale-search-bar">
+    <label class="search-field grow"><span>بحث سريع بالاسم أو الباركود</span><input id="saleSearch" placeholder="اكتب اسم الصنف أو امسح الباركود"></label>
+    <div class="action-field"><span class="field-title">قارئ الكاميرا</span><button id="scanBtn">مسح باركود بالكاميرا</button></div>
+  </div>
+  <div id="saleGallery" class="gallery"></div>
+  <div class="panel sale-checkout">
+    <h3>الفاتورة الحالية</h3>
+    <div id="cart" class="sale-cart"></div>
     <div class="grid">
       <label><span>الخصم (د.أ)</span><input id="discount" type="number" min="0" step=".01" value="0"></label>
       <label><span>طريقة الدفع</span><select id="payment"><option value="cash">نقدي</option><option value="card">بطاقة</option><option value="credit">ذمم / آجل</option></select></label>
       <label><span>اسم العميل (للآجل)</span><input id="customer" placeholder="اسم العميل"></label>
     </div>
-    <h3 id="saleTotal">الإجمالي: 0.00 د.أ</h3>
-    <button class="primary" id="finishSale">حفظ الفاتورة</button>
+    <div class="sale-total-row">
+      <h3 id="saleTotal">الإجمالي: 0.00 د.أ</h3>
+      <button class="primary" id="finishSale">حفظ الفاتورة</button>
+    </div>
   </div>
   <h3>فواتير اليوم</h3><div id="todayInvoices"></div>
 </section>
@@ -171,5 +170,5 @@
 </main>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./app.js?v=11"></script>
+<script src="./app.js?v=12"></script>
 </body></html>

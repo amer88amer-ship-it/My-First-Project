@@ -81,3 +81,50 @@ video{width:100%;max-width:400px;border-radius:14px}
 @media(max-width:390px){.purchase-line .grid{grid-template-columns:1fr}}
 
 .purchase-line{background:#fbfdfb;border:1px solid #e1eae4;border-radius:13px;padding:13px;margin:10px 0}.line-title,.purchase-items-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.remove-line{background:#fff0ed;color:#a33b30;border-color:#f0d3cd}.purchase-summary,.payment-summary{background:#edf5f1;border-radius:13px;padding:14px;margin:14px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.payment-summary>div{display:flex;flex-direction:column;gap:4px}.payment-summary .remaining{color:#a36f24}
+
+/* ---- Sales gallery ---- */
+.sale-search-bar{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.sale-search-bar .grow{flex:1 1 260px;margin:0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin:16px 0 20px}
+.gallery-card{display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--paper);border:1px solid #e7ebe5;border-radius:16px;box-shadow:var(--shadow);cursor:pointer;transition:transform .16s,box-shadow .16s,border-color .16s;text-align:right;font:inherit;color:inherit;margin:0}
+.gallery-card:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(23,107,98,.16);border-color:#9dc7ba}
+.gallery-card:active{transform:translateY(-1px) scale(.99)}
+.gallery-card.out{opacity:.62;cursor:not-allowed;filter:grayscale(.5)}
+.gallery-card.out:hover{transform:none;box-shadow:var(--shadow)}
+.gallery-img{position:relative;display:block;aspect-ratio:4/3;width:100%;background:#edf3ef}
+.gallery-img img{width:100%;height:100%;object-fit:cover;display:block}
+.gallery-out{position:absolute;inset:0;display:grid;place-items:center;background:rgba(23,59,52,.55);color:#fff;font-weight:850;font-size:14px}
+.gallery-body{display:flex;flex-direction:column;gap:3px;padding:12px 14px 14px}
+.gallery-name{font-size:15px;font-weight:850;color:#28544b;line-height:1.4}
+.gallery-meta{color:var(--muted);font-size:12px}
+.gallery-price{margin-top:5px;font-size:17px;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums}
+.gallery-empty{background:var(--paper);border:1px dashed #c8d7cb;border-radius:14px;padding:26px;text-align:center;color:var(--muted);grid-column:1/-1;margin:0}
+.sale-checkout h3{margin:0 0 12px}
+.sale-cart{display:flex;flex-direction:column;gap:9px;margin-bottom:6px}
+.sale-cart.empty::after{content:'الفاتورة فارغة — اضغط على أي منتج من المعرض لإضافته';color:var(--muted);font-size:13px;background:#faf9f3;border:1px dashed #d5e0d5;border-radius:12px;padding:16px;text-align:center}
+.cart-line{display:grid;grid-template-columns:52px 1fr auto auto auto;align-items:center;gap:11px;background:#fbfdfb;border:1px solid #e5ebe4;border-radius:13px;padding:9px 12px}
+.cart-thumb{width:52px;height:44px;object-fit:cover;border-radius:9px;background:#edf3ef}
+.cart-info{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cart-info b{color:#28544b;font-size:14px}
+.cart-qty{display:flex;align-items:center;gap:2px;background:#eef5f0;border:1px solid #d8e5da;border-radius:999px;padding:3px}
+.cart-qty button{width:32px;height:32px;min-height:0;padding:0;margin:0;border:none;background:#fff;border-radius:999px;font-size:17px;font-weight:850;color:var(--primary);line-height:1;box-shadow:0 1px 4px rgba(29,64,55,.12)}
+.cart-qty b{min-width:26px;text-align:center;font-size:14px;color:#28544b;font-variant-numeric:tabular-nums}
+.cart-total{color:#28544b;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cart-remove{background:#fff1ef;color:#a33b31;border-color:#f2d2cd;padding:8px 12px;font-size:12px;margin:0}
+.sale-total-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.sale-total-row h3{margin:0;font-size:20px;color:var(--primary-deep)}
+.sale-total-row button{min-height:48px;padding:12px 26px}
+@media(max-width:650px){
+  .gallery{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px}
+  .gallery-body{padding:10px 11px 12px}
+  .gallery-name{font-size:13.5px}
+  .gallery-price{font-size:15px}
+  .cart-line{grid-template-columns:44px 1fr auto;grid-template-areas:"thumb info remove" "thumb qty total"}
+  .cart-thumb{grid-area:thumb;width:44px;height:40px}
+  .cart-info{grid-area:info}
+  .cart-qty{grid-area:qty;justify-self:start}
+  .cart-total{grid-area:total}
+  .cart-remove{grid-area:remove;justify-self:end}
+  .sale-total-row{flex-direction:column;align-items:stretch}
+  .sale-total-row button{width:100%}
+}
