@@ -7,7 +7,7 @@
 <meta name="description" content="إدارة كفتيريا المركز الطبي">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="./style.css?v=12">
+<link rel="stylesheet" href="./style.css?v=13">
 <title>كفتيريا المركز الطبي</title>
   <meta property="og:image" content="https://bolt.new/static/og_default.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -74,6 +74,7 @@
       <label><span>الكمية الحالية</span><input id="pQty" type="number" min="0" value="0"></label>
       <label><span>حد التنبيه</span><input id="pMin" type="number" min="0" value="5"></label>
       <label><span>تاريخ الصلاحية</span><input id="pExpiry" type="date"></label>
+      <div class="image-field"><span class="field-title">صورة المنتج (اختياري)</span><input id="pImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div id="pImagePreview" class="image-preview" hidden><img id="pImagePreviewImg" alt="معاينة الصورة"><button type="button" id="pImageRemove" class="remove-line">إزالة الصورة</button></div></div>
     </div>
     <button class="primary" id="saveProduct">حفظ الصنف</button>
   </div>
@@ -173,5 +174,5 @@
 </main>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./app.js?v=12"></script>
+<script src="./app.js?v=13"></script>
 </body></html>
