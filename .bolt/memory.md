@@ -3,6 +3,7 @@
 ## Product intent & audience
 
 - Cafeteria point-of-sale web app in Arabic; primary surface is the Sales page used by staff to build sales invoices.
+- Plain HTML/CSS/JS static app (no framework build) with PWA/service-worker offline caching.
 - Products live in Supabase (`products` table: name, category, sale_price, stock_quantity, unit); loaded at login and cached locally; sync flow must remain untouched.
 - Connected Supabase project may show no public tables externally, but app-side data loading works and is authoritative.
 
@@ -27,6 +28,8 @@
 - Only the Sales interface and its necessary components may change; all other features preserved.
 - No publish/deploy — changes stay in preview until user approves.
 - Old dropdown add-to-cart flow removed and replaced by gallery; barcode scan behavior repurposed as gallery filter.
+- Preview now served via a minimal Vite dev server added only because the project had no `package.json`/server config. Classic script behavior preserved: project must NOT be marked as a JS module (`"type": "module"` removed); the app legitimately declares a sync `save` function twice in a classic script and the second declaration must win.
+- Keep Vite config as an explicit module file; existing app code must load exactly as in a plain browser.
 
 ## Open questions & assumptions
 
